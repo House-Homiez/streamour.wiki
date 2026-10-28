@@ -27,12 +27,12 @@ Why this order:
 
 - **Foundation first** because accounts, friends, presence, media jobs and server-side progress all need a database and real sessions. Doing it once avoids three partial solutions.
 - **Accounts before Media Tools** because the tools are owner-only, and "owner" doesn't exist until roles do.
-- **Friends before 2FA impersonation** because the access model needs to exist before gating part of it.
+- **Friends before Switch-with-2FA** because the access model needs to exist before gating part of it.
 - **Design system early** so the new pages (settings, invites, friends, admin) are built once in the new look instead of built and then restyled.
 
 ## Decisions to make before building
 
-Collected on [[Decisions]]. The big ones: which database, which email provider, whether phone (SMS) is worth its cost, and what "impersonate" actually grants given that everyone shares one library.
+Collected on [[Decisions]]. The big ones: which database, which email provider, whether phone (SMS) is worth its cost, and whether "watch together" means synchronized playback.
 
 ## What stays the same
 
