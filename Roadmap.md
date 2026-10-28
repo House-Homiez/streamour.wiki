@@ -7,7 +7,7 @@ This is the plan for taking Streamour from a single-password household app to a 
 | 0 | [[Plan: Foundation]] | Database, real sessions, email sending, server-side watch progress, a writable cache volume. Everything else depends on this. |
 | 1 | [[Plan: Accounts and Invites]] | Multiple users with roles. Nobody can self-register; an owner issues an invite (link or email) that expires. Email must be verified. |
 | 2 | [[Plan: Sign-in Methods]] | Optional Google sign-in and phone sign-in, connected from settings, never forced. Email/phone codes reused for 2FA. |
-| 3 | [[Plan: Friends and Presence]] | Add friends, see what they're watching, and grant friends view / impersonate / impersonate-with-2FA access. |
+| 3 | [[Plan: Friends and Presence]] | Add friends, see what they're watching, and let a friend's device switch into your account: View / Switch / Switch with 2FA. |
 | 4 | [[Plan: Owner Media Tools]] | Generate thumbnails and process MKV → HLS from the website, with a job queue and progress. |
 | 5 | [[Plan: Redesign]] | New visual design and component system, applied to existing pages and used by every new page. |
 
@@ -16,7 +16,7 @@ This is the plan for taking Streamour from a single-password household app to a 
 ```
 Foundation ──► Accounts & Invites ──► Owner Media Tools
                       │
-                      ├──► Friends & Presence ──► 2FA-gated impersonation
+                      ├──► Friends & Presence ──► Switch with 2FA        
                       │                                   ▲
                       └──► Sign-in Methods ───────────────┘ (email/phone codes)
 

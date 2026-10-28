@@ -1,6 +1,6 @@
 # Plan: Sign-in Methods
 
-Optional ways to sign in beyond email + password, connected by the user from settings. The site never forces anyone to connect Google or a phone; it only requires a verified email (see [[Plan: Accounts and Invites]]). The same code-sending machinery is reused for 2FA in [[Plan: Friends and Presence]].
+Optional ways to sign in beyond email + password, connected by the user from settings. The site never forces anyone to connect Google or a phone; it only requires a verified email (see [[Plan: Accounts and Invites]]). The same code-sending machinery is reused for Switch-with-2FA in [[Plan: Friends and Presence]].
 
 Depends on [[Plan: Foundation]] and the accounts plan.
 
