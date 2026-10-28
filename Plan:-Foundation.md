@@ -22,7 +22,7 @@ Prerequisites shared by everything on the [[Roadmap]]. Not user-visible on its o
 
 ### Database
 
-Two reasonable choices. See [[Decisions]] for the trade-off; the plan below assumes **Postgres in a sidecar container**, matching how the other apps on the server are deployed (each app has its own Postgres on its own port). SQLite in a volume is the simpler alternative and would be fine for this scale.
+**Postgres**, decided. "Sidecar" just means a second container in the same `docker-compose.yml` as the app: the app container talks to a `postgres` container over the compose network, and the data lives in a named Docker volume. This is how the other apps on the server are deployed (each has its own Postgres on its own host port), so the operational pattern, backups and port allocation already exist.
 
 - ORM: **Prisma** (schema file, generated client, `prisma migrate deploy` on container start). Drizzle is the lighter alternative; pick one and stick with it.
 - Migrations run from the container entrypoint before Next starts, so a deploy of a branch with a migration is self-contained.
@@ -76,7 +76,7 @@ Nightly `pg_dump` to the RAID, 14 days retained, run by cron on the server (the 
 
 ## Open questions
 
-- Postgres sidecar vs SQLite volume. (Default: Postgres, for parity with the other apps and because friends/presence will want concurrent writers.)
+- ~~Postgres vs SQLite.~~ Postgres. Decided.
 - Prisma vs Drizzle.
 - Email provider and whether to use a subdomain (`mail.streamour.net`) for sending.
 - Should the existing shared password keep working during the transition as a "legacy household login" that maps to the owner account? (Suggested: yes for one release, then removed.)

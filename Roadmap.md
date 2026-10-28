@@ -6,8 +6,8 @@ This is the plan for taking Streamour from a single-password household app to a 
 |---|---|---|
 | 0 | [[Plan: Foundation]] | Database, real sessions, email sending, server-side watch progress, a writable cache volume. Everything else depends on this. |
 | 1 | [[Plan: Accounts and Invites]] | Multiple users with roles. Nobody can self-register; an owner issues an invite (link or email) that expires. Email must be verified. |
-| 2 | [[Plan: Sign-in Methods]] | Optional Google sign-in and phone sign-in, connected from settings, never forced. Email/phone codes reused for 2FA. |
-| 3 | [[Plan: Friends and Presence]] | Add friends, see what they're watching, and let a friend's device switch into your account: View / Switch / Switch with 2FA. |
+| 2 | [[Plan: Sign-in Methods]] | In order: email, then Google OAuth 2.0, then phone (deferred, paid). Authenticator-app codes as the free second factor. |
+| 3 | [[Plan: Friends and Presence]] | Add friends and see what they're watching. Netflix-style account switching on shared devices: View / Switch / Switch with 2FA, plus device accounts. |
 | 4 | [[Plan: Owner Media Tools]] | Generate thumbnails and process MKV → HLS from the website, with a job queue and progress. |
 | 5 | [[Plan: Redesign]] | New visual design and component system, applied to existing pages and used by every new page. |
 
@@ -32,7 +32,7 @@ Why this order:
 
 ## Decisions to make before building
 
-Collected on [[Decisions]]. The big ones: which database, which email provider, whether phone (SMS) is worth its cost, and whether "watch together" means synchronized playback.
+Collected on [[Decisions]]. Most are now decided. Remaining: email provider, Prisma vs Drizzle, and TOTP vs passkeys as the free second factor.
 
 ## What stays the same
 

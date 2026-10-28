@@ -1,6 +1,6 @@
 # Plan: Friends and Presence
 
-The social layer: add other members as friends, see what they're watching, and let a trusted account **switch into yours** on a shared device without signing out and in. "Switch" is the word we use; it replaces the earlier "impersonate", because in practice the person doing the switching is usually the account owner on someone else's screen.
+Two related features. **Friends and presence**: add other members as friends and see what they're watching. **Account switching**: Netflix-style switching between accounts on a shared device, without signing out and in, gated per account by nothing, or by a one-time code. Switching is not a "watch together" feature; it's a profile switcher whose permissions are set by the account being switched into.
 
 Depends on [[Plan: Foundation]] and [[Plan: Accounts and Invites]]. The 2FA tier depends on [[Plan: Sign-in Methods]] for codes.
 
@@ -49,6 +49,14 @@ account_switches id, device_user_id, into_user_id, started_at, ended_at, end_rea
 
 Presence is a heartbeat from the player. "Watching now" = `updated_at` within the last 60 s. Recent history comes from `recently_played`.
 
+## Switching UI
+
+Modelled on Netflix's "Who's watching?" screen:
+
+- The avatar menu in the header gets **Switch account**, which opens a picker listing every account that has granted the signed-in device Switch or Switch-with-2FA. 2FA ones show a lock icon. The device's own account is always listed for switching back.
+- On a **device account** (see below) the picker is the landing screen after sign-in and after auto-revert, so a TV behaves like a Netflix profile chooser: pick a face, enter a code if locked, watch.
+- Switching is also reachable from a friend's profile page, but the picker is the primary path.
+
 ## Switching mechanics
 
 - Switching is a server action that adds an **`acting_as`** scope to the device's existing session. Every read/write of progress, recently-played and player settings uses `acting_as` when present. Account-level actions (settings, friends, invites, admin) always use the real signed-in user and are **blocked** while switched.
@@ -73,22 +81,21 @@ Resolved:
 
 - ~~What does switching grant?~~ Watching with the switched-into account's progress and continue-watching, advancing it. Confirmed by the three scenarios above.
 - ~~Who gets the 2FA code?~~ The account owner. Confirmed.
+- ~~Is "watch together" synchronized playback?~~ No. Switching is Netflix-style account switching; no live co-watching feature is planned.
+- ~~Device accounts first pass or later?~~ First pass.
 
-Still open:
+Still open (small, can be settled during implementation):
 
-1. **"Watch things with them"**: does this mean synchronized playback (a watch party where play/pause/seek are shared live between two devices), or is the shared-progress model above enough? Synced playback is a separate, larger feature (WebSocket room, host controls) and would be its own plan page.
-2. Should friends be able to find each other by searching all members, or only by exact email/handle? (Small household: full list is fine.)
-3. Should "View" show the exact timestamp in the episode, or just the episode?
-4. Device accounts: build them in the first pass, or start with roommates' own accounts and add device accounts if the TV situation is annoying?
+1. Should friends be able to find each other by searching all members, or only by exact email/handle? (Small household: full list is fine.)
+2. Should "View" show the exact timestamp in the episode, or just the episode?
 
 ## Proposed issues
 
 1. Friend requests: send, accept, ignore, remove, block; friends list in Settings. *(Feature, M)*
-2. Per-friend access level UI and `friend_grants`. *(Feature, S)*
+2. Per-friend access level UI and `friend_grants` with auto-revert setting. *(Feature, S)*
 3. Presence heartbeat from the player; "watching now" API; Friends row on the home page. *(Feature, M)*
 4. Friend profile page: now watching, recent history, honoring the View grant and the hide-activity toggle. *(Feature, S)*
-5. Account switching: `acting_as` session scope, switch/switch-back, banner, auto-revert, blocked account actions, audit log, daily notification email. *(Feature, L)*
-6. Switch-with-2FA using the code service, code to the account owner. *(Feature, S, after Sign-in Methods issue 3)*
-7. Privacy settings: hide activity, switch log with remote revoke. *(Feature, S)*
-8. Device accounts: *device* flag on a Member, restricted actions, long-lived session. *(Feature, S)*
-9. *(If wanted)* Synchronized watch party — separate plan page first.
+5. Account switching: `acting_as` session scope, account picker in the avatar menu, switch/switch-back, banner, auto-revert, blocked account actions, audit log, daily notification email. *(Feature, L)*
+6. Device accounts: *device* flag on a Member, restricted actions, long-lived session, picker as landing screen. *(Feature, S)*
+7. Switch-with-2FA using the code service, code to the account owner. *(Feature, S, after Sign-in Methods issue 3)*
+8. Privacy settings: hide activity, switch log with remote revoke. *(Feature, S)*

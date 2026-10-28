@@ -10,7 +10,8 @@ Depends on [[Plan: Foundation]] and the accounts plan.
 |---|---|---|
 | Email + password | Baseline | Yes (password optional if another method is connected) |
 | Google | OAuth 2.0 / OpenID Connect, `openid email profile` scopes | Optional |
-| Phone | SMS one-time code | Optional |
+| Phone | SMS one-time code | Optional, deferred (cost) |
+| Authenticator app (TOTP) | 6-digit code from Google Authenticator / 1Password etc. | Optional second factor, free |
 
 Email verification is mandatory for every account. Connecting Google to an account whose email matches auto-verifies it.
 
@@ -37,15 +38,34 @@ One user can have several identities. Removing the last sign-in method is blocke
 - **Google:** a Google Cloud project, OAuth consent screen (external, test users while unverified), a Web client with redirect URIs for `https://streamour.net/api/auth/google/callback` and the staging URL. Client ID/secret go in the server `.env`.
 - **SMS:** Twilio (or similar) account and a sending number; costs per message and needs sender registration in the US (A2P 10DLC) which takes days and has a monthly fee. Credentials in `.env`.
 
+## Order of work
+
+1. **Email** (verification, password reset, codes) — part of Accounts and Invites and the code service.
+2. **Google OAuth 2.0** — connect from settings, sign in from the login page.
+3. **Phone** — last, once a provider is chosen, see cost below.
+
+## On "free" SMS APIs
+
+There aren't any suitable for production. Every provider that reliably delivers to US carriers charges per message and requires sender registration:
+
+| Provider | Per SMS (US) | Monthly | Registration |
+|---|---|---|---|
+| Twilio | ~$0.0083 | ~$1.15 for the number | 10DLC campaign: one-time fee plus ~$2–10/month, approval takes days |
+| Telnyx / Vonage / AWS SNS | similar | similar | similar |
+
+Free tiers are trial credits with "verified recipients only" restrictions, which defeats the purpose. Email-to-SMS carrier gateways are free but unreliable and being shut down.
+
+**Suggested alternative for the 2FA need:** support **authenticator apps (TOTP)** and/or **passkeys** as a second factor. Both are free, work offline, and are what the roommates'-TV scenario really needs (prove it's Avinh at the screen). Phone *sign-in* can still come later if someone actually wants it. This is recorded as a proposed decision on [[Decisions]].
+
 ## Open questions
 
-- **Is phone sign-in worth it right now?** It is the most expensive piece here (registration, per-message cost, abuse surface) and email codes cover 2FA. Suggested: build the provider abstraction and Google first; add SMS later if people actually want it.
-- Should Google be the only social provider, or design the identities table for others (Apple, Discord)? (The table above already allows it; only Google gets built.)
-- Should the login page show Google at all when no account has connected it? (Suggested: yes, it's harmless and lets invitees discover it.)
+- TOTP, passkeys, or both as the free second factor? (Suggested: TOTP first; it's a few dozen lines with a standard library and every phone has an authenticator app.)
+- Should Google be the only social provider? (The identities table allows others; only Google gets built.)
 
 ## Proposed issues
 
-1. `auth_identities` model and Settings → Sign-in methods section (connect / disconnect, guard against lockout). *(Feature, S)*
-2. Google OAuth: connect from settings, sign in from login page, "Continue with Google" on invite acceptance. *(Feature, M)*
-3. Code service refactor: one module for email and SMS codes with rate limits, used by verification, reset, 2FA. *(Chore, S)*
-4. Phone sign-in via SMS provider, behind a feature flag until provider registration is complete. *(Feature, M)*
+1. Code service: one module for email (and later SMS/TOTP) codes with rate limits, used by verification, reset and Switch-with-2FA. *(Chore, S)*
+2. `auth_identities` model and Settings → Sign-in methods section (connect / disconnect, guard against lockout). *(Feature, S)*
+3. Google OAuth 2.0: connect from settings, sign in from login page, "Continue with Google" on invite acceptance. *(Feature, M)*
+4. TOTP second factor: enrol with QR code, verify, recovery codes; usable for Switch-with-2FA. *(Feature, M)*
+5. Phone sign-in via SMS provider, behind a feature flag, only if a provider is approved and funded. *(Feature, M, deferred)*

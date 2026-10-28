@@ -63,7 +63,7 @@ For one release the old `AUTH_PASSWORD` keeps working and signs you in as the fi
 
 ## Open questions
 
-- Should members be able to invite friends (with an owner approval step), or is inviting strictly an owner action? (Suggested: owners only, to start.)
+- ~~Members inviting?~~ No. Owners only. Decided.
 - Default invite expiry: 7 days?
 - Avatar: upload (needs storage) or a generated/initials avatar? (Suggested: generated to start.)
 - Do we want usernames/handles for the friends feature, or is display name + email enough?
