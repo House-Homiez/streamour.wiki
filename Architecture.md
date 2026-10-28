@@ -1,0 +1,40 @@
+# Architecture
+
+One Next.js app, one container, no database. State that needs to persist lives either on disk (the media folder) or in the viewer's browser (`localStorage`).
+
+## Request flow
+
+```
+browser ──► middleware.ts ─── no auth cookie ──► /login
+               │ cookie ok
+               ▼
+        page (home / show / watch / updates)
+               │
+               ├── GET /api/shows            scans MEDIA_DIR → JSON tree of shows
+               ├── GET /api/media/<path>     file bytes, or ffmpeg stream for MKV
+               │        ?subtitle=auto|<n>   extract embedded track → VTT
+               └── GET /api/hls/<path>       HLS playlist + segments if pre-encoded
+```
+
+## Pieces
+
+- **Auth** (`app/api/auth/login`, `middleware.ts`): single shared password from `AUTH_PASSWORD`; success sets a 7-day cookie that the middleware checks on every non-login route.
+- **Scanner** (`app/api/shows`): walks `MEDIA_DIR` on each call. Cheap because it's just `readdir`; no caching layer.
+- **Media route** (`app/api/media/[...path]`): the interesting one.
+  - Non-MKV files: plain static serving with HTTP range support (needed for seeking).
+  - MKV: spawns `ffprobe` to get codec + duration, then `ffmpeg` to remux (or transcode when the codec isn't H.264) into fragmented MP4 streamed to the response. Seeking is implemented by restarting ffmpeg at an offset.
+  - Subtitles: `ffmpeg` extracts the chosen embedded track and converts to VTT; external `.srt` is converted in-process.
+- **Player** (`app/watch/page.tsx`): native `<video>`; progress saved to `localStorage` every few seconds and cleared past 95%; subtitle position/sync and volume persisted the same way; auto-plays the next episode.
+- **Updates page** (`app/updates`, `lib/changelog.ts`): static data; the first entry's version is the current site version shown in the header.
+
+## Operational shape
+
+- Built with the multi-stage `Dockerfile` into a `node:22-alpine` runtime with `ffmpeg`; runs as a non-root user; Next standalone output.
+- `docker-compose.yml` mounts the media folder read-only and has a healthcheck against the app port.
+- Both environments and the deploy mechanics: [[Deploying]].
+
+## Things to know before changing playback
+
+- Every MKV viewer costs one ffmpeg process on the server for the duration of playback. Transcodes are CPU-bound; the box is a laptop.
+- `Cache-Control: no-cache` on remuxed streams is deliberate; the output isn't byte-stable between runs.
+- The browser only gets `video/mp4` for MKV, so `.mkv` in a URL is a hint for the player (it uses it to decide whether to request embedded subtitles), not a content type.
