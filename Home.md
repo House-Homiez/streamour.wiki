@@ -17,6 +17,8 @@ A personal, self-hosted media streaming service: a Netflix-style web app over a 
 | [[Architecture]] | You need to know how a request becomes video on screen |
 | [[Working with Claude]] | You use Claude Code on this repo (most of us do) |
 | [[Home Server]] | Something on the box itself needs attention |
+| [[Roadmap]] | You want to know what's planned and in what order (accounts, friends, media tools, redesign) |
+| [[Decisions]] | Before re-opening a technical choice |
 
 ## Ground rules
 
