@@ -19,7 +19,7 @@ A new look for the whole site, built as a small design system first so the many 
 
 ## Page notes
 
-- **Home:** hero/featured area for the most recently added or in-progress show, then Continue watching, Friends (later), then the full grid. Version badge moves to the footer.
+- **Home:** hero/featured area for the most recently added or in-progress show, then Continue watching, then the full grid. (Friends' likes appear on show pages, not the home grid.) Version badge moves to the footer.
 - **Show:** poster + synopsis area, season tabs, episode list with thumbnails, progress bars and a resume button. Works without a mouse.
 - **Watch:** auto-hiding controls; a scrub bar with thumbnail preview (when thumbnails exist); subtitle and sync settings in one panel; "next episode" card in the last 30 seconds; obvious "Watching as Alice" banner when switched into another account.
 - **Login / Invite / Verify:** one centred card layout shared by all auth pages.

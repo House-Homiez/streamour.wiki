@@ -1,6 +1,6 @@
 # Plan: Sign-in Methods
 
-Optional ways to sign in beyond email + password, connected by the user from settings. The site never forces anyone to connect Google or a phone; it only requires a verified email (see [[Plan: Accounts and Invites]]). The same code-sending machinery is reused for Switch-with-2FA in [[Plan: Friends and Presence]].
+Optional ways to sign in beyond email + password, connected by the user from settings. The site never forces anyone to connect Google or a phone; it only requires a verified email (see [[Plan: Accounts and Invites]]). The same code-sending machinery is reused for Switch-with-2FA in [[Plan: Friends and Switching]].
 
 Depends on [[Plan: Foundation]] and the accounts plan.
 
@@ -55,11 +55,11 @@ There aren't any suitable for production. Every provider that reliably delivers 
 
 Free tiers are trial credits with "verified recipients only" restrictions, which defeats the purpose. Email-to-SMS carrier gateways are free but unreliable and being shut down.
 
-**Suggested alternative for the 2FA need:** support **authenticator apps (TOTP)** and/or **passkeys** as a second factor. Both are free, work offline, and are what the roommates'-TV scenario really needs (prove it's Avinh at the screen). Phone *sign-in* can still come later if someone actually wants it. This is recorded as a proposed decision on [[Decisions]].
+**Suggested alternative for the 2FA need:** support **authenticator apps (TOTP)** and/or **passkeys** as a second factor. Both are free, work offline, and are what the roommates'-TV scenario really needs (prove it's Avinh at the screen). Phone *sign-in* can still come later if someone actually wants it. Decided: TOTP first; see [[Decisions]].
 
 ## Open questions
 
-- TOTP, passkeys, or both as the free second factor? (Suggested: TOTP first; it's a few dozen lines with a standard library and every phone has an authenticator app.)
+- ~~TOTP or passkeys?~~ TOTP first. Decided. Passkeys can follow.
 - Should Google be the only social provider? (The identities table allows others; only Google gets built.)
 
 ## Proposed issues

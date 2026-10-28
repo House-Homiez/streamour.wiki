@@ -24,7 +24,7 @@ Prerequisites shared by everything on the [[Roadmap]]. Not user-visible on its o
 
 **Postgres**, decided. "Sidecar" just means a second container in the same `docker-compose.yml` as the app: the app container talks to a `postgres` container over the compose network, and the data lives in a named Docker volume. This is how the other apps on the server are deployed (each has its own Postgres on its own host port), so the operational pattern, backups and port allocation already exist.
 
-- ORM: **Prisma** (schema file, generated client, `prisma migrate deploy` on container start). Drizzle is the lighter alternative; pick one and stick with it.
+- ORM: **Prisma** (schema file, generated client, `prisma migrate deploy` on container start). Decided.
 - Migrations run from the container entrypoint before Next starts, so a deploy of a branch with a migration is self-contained.
 - The staging compose override gets its own Postgres so staging can run migrations without touching production data. Staging DB is seeded with a fresh owner account, not a copy of production.
 
@@ -37,6 +37,7 @@ invites          (see Accounts and Invites)
 verification_codes  user_id, channel (email|sms), code_hash, purpose, expires_at, consumed_at
 watch_progress   user_id, episode_key, position_s, duration_s, updated_at
 recently_played  user_id, show_id, episode_key, last_played_at
+show_reactions / comments / friendships   (see Friends and Switching)
 settings         user_id, key, value   (volume, subtitle prefs)
 ```
 
@@ -51,7 +52,7 @@ settings         user_id, key, value   (volume, subtitle prefs)
 
 ### Email
 
-Transactional email through a provider API (Resend or Postmark; see [[Decisions]]). Templates: invite, verify email, sign-in/2FA code, "new sign-in on your account". From-address on the `streamour.net` domain, which needs SPF/DKIM DNS records in Cloudflare (Avinh).
+Transactional email through **Resend**'s API (decided). Templates: invite, verify email, sign-in/2FA code, "new sign-in on your account". From-address on the `streamour.net` domain, which needs SPF/DKIM DNS records in Cloudflare (Avinh).
 
 A `MAIL_PROVIDER=log` mode writes emails to the container log instead of sending, for development and staging.
 
@@ -77,8 +78,8 @@ Nightly `pg_dump` to the RAID, 14 days retained, run by cron on the server (the 
 ## Open questions
 
 - ~~Postgres vs SQLite.~~ Postgres. Decided.
-- Prisma vs Drizzle.
-- Email provider and whether to use a subdomain (`mail.streamour.net`) for sending.
+- ~~Prisma vs Drizzle.~~ Prisma. Decided.
+- ~~Email provider.~~ Resend. Decided. Sending domain: `streamour.net` with SPF/DKIM records in Cloudflare.
 - Should the existing shared password keep working during the transition as a "legacy household login" that maps to the owner account? (Suggested: yes for one release, then removed.)
 
 ## Proposed issues

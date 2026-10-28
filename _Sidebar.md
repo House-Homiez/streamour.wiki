@@ -14,7 +14,7 @@
 - [[Plan: Foundation]]
 - [[Plan: Accounts and Invites]]
 - [[Plan: Sign-in Methods]]
-- [[Plan: Friends and Presence]]
+- [[Plan: Friends and Switching]]
 - [[Plan: Owner Media Tools]]
 - [[Plan: Redesign]]
 - [[Decisions]]
