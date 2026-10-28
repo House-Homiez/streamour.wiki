@@ -6,7 +6,7 @@ Two people plus Claude Code sessions work on this repo. The workflow is light bu
 
 Every change begins as an issue on the [board](https://github.com/users/SlimeyTurtles/projects/11). Found a bug while doing something else? Open an issue and keep going. Set:
 
-- **Type:** Bug / Feature / Chore
+- **Work type:** Bug / Feature / Chore
 - **Priority:** P0 (broken for users, fix now) / P1 (next) / P2 (someday)
 - **Status:** Backlog, or Ready if it's agreed and unblocked
 
