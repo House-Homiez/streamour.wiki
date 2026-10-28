@@ -10,7 +10,7 @@ Most work on this repo is done through Claude Code. This page is for the human d
 
 Each developer's Claude Code sessions prompt for shell commands unless they're allowlisted. Two places to put allow rules:
 
-- `.claude/settings.json` (committed, shared): the routine commands everyone runs here. Proposed allowlist: `gh issue/pr/workflow/run/project` read and create commands, `npm run build|lint|dev`, `npm install`, `npx tsc`, `docker compose config`, `ffprobe`. Avinh decides what goes in this file.
+- `.claude/settings.json` (committed, shared): the routine commands everyone runs here: `gh issue/pr/workflow/run/project` read and create commands, `npm run build|lint|dev`, `npm install`, `npx tsc`, `docker compose config`, `ffprobe`. Nothing destructive, no `sudo`, no `git push`, no server access. Propose additions in a PR like any other change.
 - `.claude/settings.local.json` (ignored by git): your personal extras.
 
 Deploys stay deliberately visible: Claude can run `gh workflow run` when allowed, but it should say so and you should watch it happen.
