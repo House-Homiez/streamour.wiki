@@ -1,6 +1,6 @@
 # Architecture
 
-One Next.js app, one container, no database. State that needs to persist lives either on disk (the media folder) or in the viewer's browser (`localStorage`).
+One Next.js app in one container, plus a Postgres container beside it (Prisma, `lib/db.ts`, migrations applied on container start). The database holds the `users` and `sessions` tables but nothing reads them yet: until the Foundation work on the [[Roadmap]] lands, state that needs to persist still lives on disk (the media folder) or in the viewer's browser (`localStorage`).
 
 ## Request flow
 

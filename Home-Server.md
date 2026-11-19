@@ -4,7 +4,7 @@ Production and staging run on a single Ubuntu 24.04 machine on Avinh's home netw
 
 ## What's on it
 
-- Docker (Compose v2). Each app is its own compose project with its own port block.
+- Docker (Compose v2). Each app is its own compose project with its own port block. Streamour's project is the app plus a Postgres container; see [[Deploying]].
 - One self-hosted GitHub Actions runner **per repo** (runner registrations are repo-scoped on personal accounts). Each runs as a systemd service.
 - nginx + Let's Encrypt and a Cloudflare Tunnel for public hostnames.
 - A large RAID1 volume at `/mnt/storage` holding the media library. The root disk is ~100 GB and fills up; see below.
