@@ -9,6 +9,12 @@ Production and staging run on a single Ubuntu 24.04 machine on Avinh's home netw
 - nginx + Let's Encrypt and a Cloudflare Tunnel for public hostnames.
 - A large RAID1 volume at `/mnt/storage` holding the media library. The root disk is ~100 GB and fills up; see below.
 
+## Database backups
+
+Cron on the server runs `tools/backup-db.sh` from the deploy directory every night at 03:30. It writes a compressed `pg_dump` of production's database to `/mnt/storage/backups/streamour/streamour-<date>-<time>.dump` and deletes dumps older than 14 days. Output goes to `~/streamour-backup.log`. The cron entry is (re)installed by every **Deploy production** run, so the script and schedule are whatever `main` says.
+
+The database holds accounts, sessions and everyone's watch progress. The media library and the `/cache` volume are not backed up by this: the cache is regenerable, and the library is on the RAID.
+
 ## Access
 
 Avinh can SSH in with a key. The second developer currently has no server access and shouldn't need it: deploys go through the GitHub Actions workflows. If you need something on the box (logs, a restart, disk cleanup), open a Chore on the board and tag Avinh.
@@ -39,3 +45,33 @@ The compose healthcheck must target `127.0.0.1`, not `localhost` (which resolves
 
 **Where production's media lives.**
 On the RAID at `/mnt/storage/media`, mounted read-only into the container. If the library looks empty, check that the mount is present (`findmnt /mnt/storage`) before suspecting the app.
+
+**Check that backups are happening.**
+
+```
+ls -lh /mnt/storage/backups/streamour | tail -3
+tail -5 ~/streamour-backup.log
+```
+
+A missing night usually means the RAID wasn't mounted or the Postgres container was down at 03:30; the log says which. Run `~/streamour/tools/backup-db.sh` by hand to take one now (do this before any deploy that carries a risky migration).
+
+**Try a restore (safe, goes to staging).**
+Start a staging deploy, then on the server:
+
+```
+~/streamour/tools/restore-db.sh /mnt/storage/backups/streamour/<file>.dump
+```
+
+With no second argument it restores into staging's database and prints the user and session counts. Staging then has production's accounts until it tears itself down.
+
+**Restore production.**
+This replaces everything in production's database with the dump.
+
+```
+cd ~/streamour
+docker compose -p streamour stop streamour
+tools/restore-db.sh /mnt/storage/backups/streamour/<file>.dump streamour-postgres   # asks you to type the container name
+docker compose -p streamour start streamour
+```
+
+If the dump is older than the newest migration, the app applies the missing migrations when it starts. Anything people watched after the dump was taken is lost.
