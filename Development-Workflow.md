@@ -22,6 +22,7 @@ Before opening a PR:
 
 - `npm run build` passes (type errors fail the production image build, so catch them here).
 - `npm run lint` passes.
+- `npm test` passes (Vitest; put rules that can be tested without a database in pure functions and test those).
 - **If the change is user-facing**, do the changelog and version bump (next section). Internal-only work (refactors, tooling, docs, CI) skips this.
 
 ## 4. Changelog and versioning
