@@ -1,6 +1,6 @@
 # Architecture
 
-One Next.js app in one container, plus a Postgres container beside it (Prisma, `lib/db.ts`, migrations applied on container start). The database holds the `users` and `sessions` tables but nothing reads them yet: until the Foundation work on the [[Roadmap]] lands, state that needs to persist still lives on disk (the media folder) or in the viewer's browser (`localStorage`).
+One Next.js app in one container, plus a Postgres container beside it (Prisma, `lib/db.ts`, migrations applied on container start). The database holds accounts and sessions (`users`, `sessions`) and each user's watch state (`watch_progress`, `recently_played`, `settings`). The media itself stays on disk, and nothing user-specific is kept in the browser any more.
 
 ## Request flow
 
@@ -11,6 +11,7 @@ browser ──► middleware.ts ─── no session cookie ──► /login
         page (home / show / watch / updates)
                │
                ├── GET /api/shows            scans MEDIA_DIR → JSON tree of shows
+               ├── /api/me/*                 the user's progress, continue-watching, settings
                ├── GET /api/media/<path>     file bytes, or ffmpeg stream for MKV
                │        ?subtitle=auto|<n>   extract embedded track → VTT
                └── GET /api/hls/<path>       HLS playlist + segments (generated into /cache on first play)
@@ -28,7 +29,9 @@ browser ──► middleware.ts ─── no session cookie ──► /login
   - Subtitles: `ffmpeg` extracts the chosen embedded track and converts to VTT; external `.srt` is converted in-process.
 - **HLS route** (`app/api/hls/[...path]`): what the player uses for MKV. Looks for a complete playlist in the cache volume (`/cache/hls/<Show>/<Season>/<file>.mkv/`), then for a legacy `<file>.mkv.hls/` folder next to the source, and otherwise runs `ffmpeg` to generate into the cache.
 - **Paths** (`lib/media-path.ts`, `lib/cache.ts`): every route turns URL segments into a filesystem path with `resolveMediaPath()`, which refuses anything outside the media folder. `lib/cache.ts` maps a media path to its place in the cache.
-- **Player** (`app/watch/page.tsx`): native `<video>`; progress saved to `localStorage` every few seconds and cleared past 95%; subtitle position/sync and volume persisted the same way; auto-plays the next episode.
+- **Player** (`app/watch/page.tsx`): native `<video>`; auto-plays the next episode. It asks the server where the user left off, and saves the position every 10 seconds, on pause, and when the player is left.
+- **Watch state** (`lib/watch-state.ts`, `app/api/me/*`, browser side in `lib/me-client.ts`): progress, the continue-watching row and player settings (volume, subtitle position and sync) are stored per user, keyed by *episode key*, the media-relative path (`Show/Season 1/01 - Name.mkv`, see `lib/episode-key.ts`). Renaming a file orphans its progress. Saving a position at 95% or more of the duration clears the progress and the show's continue-watching entry.
+  - Browsers that used the site before v1.4.0 still hold the old `localStorage` keys. The first page they load posts them to `/api/me/import-legacy` (the furthest position wins, settings only fill gaps) and then deletes them.
 - **Updates page** (`app/updates`, `lib/changelog.ts`): static data; the first entry's version is the current site version shown in the header.
 
 ## Operational shape

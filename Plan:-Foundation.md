@@ -4,6 +4,8 @@ Prerequisites shared by everything on the [[Roadmap]]. Not user-visible on its o
 
 ## What exists today
 
+*This is the starting point the plan was written against (October 2026). Everything in the Design section has since shipped except backups; see [[Architecture]] for the current state.*
+
 - Auth is one shared password (`AUTH_PASSWORD`) and a 7-day cookie checked by `middleware.ts`.
 - No database. Watch progress, continue-watching, volume and subtitle settings live in the browser's `localStorage`.
 - The media folder is mounted **read-only** into the container. HLS output (`<file>.mkv.hls/`) is written next to the source, which cannot work in production as mounted.
