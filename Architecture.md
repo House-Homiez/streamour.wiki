@@ -13,7 +13,7 @@ browser ──► middleware.ts ─── no auth cookie ──► /login
                ├── GET /api/shows            scans MEDIA_DIR → JSON tree of shows
                ├── GET /api/media/<path>     file bytes, or ffmpeg stream for MKV
                │        ?subtitle=auto|<n>   extract embedded track → VTT
-               └── GET /api/hls/<path>       HLS playlist + segments if pre-encoded
+               └── GET /api/hls/<path>       HLS playlist + segments (generated into /cache on first play)
 ```
 
 ## Pieces
@@ -24,13 +24,15 @@ browser ──► middleware.ts ─── no auth cookie ──► /login
   - Non-MKV files: plain static serving with HTTP range support (needed for seeking).
   - MKV: spawns `ffprobe` to get codec + duration, then `ffmpeg` to remux (or transcode when the codec isn't H.264) into fragmented MP4 streamed to the response. Seeking is implemented by restarting ffmpeg at an offset.
   - Subtitles: `ffmpeg` extracts the chosen embedded track and converts to VTT; external `.srt` is converted in-process.
+- **HLS route** (`app/api/hls/[...path]`): what the player uses for MKV. Looks for a complete playlist in the cache volume (`/cache/hls/<Show>/<Season>/<file>.mkv/`), then for a legacy `<file>.mkv.hls/` folder next to the source, and otherwise runs `ffmpeg` to generate into the cache.
+- **Paths** (`lib/media-path.ts`, `lib/cache.ts`): every route turns URL segments into a filesystem path with `resolveMediaPath()`, which refuses anything outside the media folder. `lib/cache.ts` maps a media path to its place in the cache.
 - **Player** (`app/watch/page.tsx`): native `<video>`; progress saved to `localStorage` every few seconds and cleared past 95%; subtitle position/sync and volume persisted the same way; auto-plays the next episode.
 - **Updates page** (`app/updates`, `lib/changelog.ts`): static data; the first entry's version is the current site version shown in the header.
 
 ## Operational shape
 
 - Built with the multi-stage `Dockerfile` into a `node:22-alpine` runtime with `ffmpeg`; runs as a non-root user; Next standalone output.
-- `docker-compose.yml` mounts the media folder read-only and has a healthcheck against the app port.
+- `docker-compose.yml` mounts the media folder read-only, mounts a writable `/cache` volume for generated HLS and thumbnails, and has a healthcheck against `/api/health`.
 - Both environments and the deploy mechanics: [[Deploying]].
 
 ## Things to know before changing playback

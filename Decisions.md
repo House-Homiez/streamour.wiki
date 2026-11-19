@@ -6,7 +6,7 @@ A short log of technical decisions so nobody (human or Claude) re-opens them by 
 |---|---|---|---|---|
 | 1 | MKV is the raw source; HLS is the processed form. MP4 plays directly. | Decided | Matches the existing route and tools. | [[Plan: Owner Media Tools]] |
 | 2 | Deploys are manual GitHub Actions on a self-hosted runner; no push-to-main deploys. | Decided (Oct 2026) | Two environments, explicit control. | [[Deploying]] |
-| 3 | Generated artifacts go to a writable `/cache` volume, never next to the read-only sources. | Proposed | Production mounts media read-only; keeps sources pristine. | [[Plan: Foundation]] |
+| 3 | Generated artifacts go to a writable `/cache` volume, never next to the read-only sources. Production keeps it on the RAID via `CACHE_PATH`. | Decided (Nov 2026) | Production mounts media read-only; keeps sources pristine. Implemented in issue #8. | [[Plan: Foundation]] |
 | 4 | Database: Postgres, as a second container in the app's compose project. | Decided (Oct 2026) | Parity with the other apps on the server. | [[Plan: Foundation]] |
 | 5 | ORM: Prisma. | Decided (Oct 2026) | Mature migrations story; widely known. | [[Plan: Foundation]] |
 | 6 | Email provider: Resend via API, with a `log` mode for dev/staging. | Decided (Oct 2026) | Simple API, free tier covers us; needs SPF/DKIM DNS records (Avinh). | [[Plan: Foundation]] |

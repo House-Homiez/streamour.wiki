@@ -42,6 +42,20 @@ Migrations live in `prisma/migrations/`. The container's entrypoint runs `prisma
 
 To look at a database on the server: `docker exec -it streamour-postgres psql -U streamour streamour`.
 
+## Cache volume
+
+Generated HLS and thumbnails are written to `/cache` in the container, never into the read-only media mount. HLS output is roughly as large as the source video, so where `/cache` lives matters:
+
+- **Production** must set `CACHE_PATH` in the server's `.env` to a directory on the big disk that uid 1001 (the container user) can write to. The production workflow checks this before building and fails with a clear message if it is unset, missing or not writable. One-time setup on the server:
+  ```
+  sudo mkdir -p <dir on the RAID> && sudo chown 1001:1001 <that dir>
+  echo 'CACHE_PATH=<that dir>' >> ~/streamour/.env
+  ```
+- **Staging** ignores `CACHE_PATH` and uses its own named volume, removed at teardown.
+- Without `CACHE_PATH` (local use), compose falls back to a named Docker volume.
+
+Legacy `<file>.mkv.hls/` folders next to sources keep working as a fallback. The cache can be emptied at any time; HLS regenerates on the next play.
+
 ## Email
 
 Production sends through Resend when the server's `.env` has:
@@ -68,5 +82,6 @@ Run **Deploy production** with the last known-good ref (a tag, a commit SHA, or 
 | Job sits **queued** with an idle, online runner | Runner needs a self-update GitHub couldn't apply (happens when the disk was full) | See [[Home Server]] |
 | Build fails with *no space left on device* | Root disk full; Docker build cache grows a few GB per week | `docker builder prune -f --keep-storage 4GB` on the server (a weekly cron does this too) |
 | Smoke test never gets a 200 | Container crashed on start, a migration failed, or the database is down | The job prints the app's last 50 log lines; on the server, `docker compose -p streamour ps` and `docker compose -p streamour logs --tail 50` |
+| *CACHE_PATH is not set / does not exist / is not writable by uid 1001* | Production's cache directory isn't set up | See **Cache volume** above |
 | Compose stops with *POSTGRES_PASSWORD is required* | `.env` on the server lacks it and compose was run by hand | Run the deploy workflow (it generates one), or add the line yourself |
 | Build fails on type errors | `npm run build` wasn't run locally | Fix, push, re-run |

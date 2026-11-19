@@ -87,10 +87,12 @@ app/
   api/shows/           GET: scans the media folder → shows/seasons/episodes
   api/health/          GET: public liveness + database check, used by deploy smoke tests
   api/media/[...path]/ GET/HEAD: serves files; remuxes MKV→MP4 on the fly; extracts subs
-  api/hls/[...path]/   HLS playlist/segments (pre-encoded via tools/generate-hls.py)
+  api/hls/[...path]/   HLS playlist/segments, generated into the cache on first play
   login/  show/[id]/  watch/  updates/   pages
 lib/changelog.ts       versioned changelog that drives /updates
 lib/db.ts              Prisma client singleton
+lib/media-path.ts      resolveMediaPath(): URL segments → a path inside the media folder, or null
+lib/cache.ts           where generated HLS and thumbnails live (CACHE_DIR, default ./.cache)
 lib/mail.ts            sendMail() over a provider: log (default) or Resend
 lib/mail-templates.ts  invite, verify email, one-time code, new sign-in
 prisma/                schema.prisma and migrations (applied on container start)

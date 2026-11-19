@@ -45,7 +45,19 @@ Scripts in `tools/` (Python 3, need `ffmpeg`):
 | `generate-subtitles.py` | Auto-generate subtitles |
 | `convert-srt-to-vtt.py` | SRT → VTT conversion |
 | `convert-videos.sh` | Batch re-encode (e.g. HEVC → H.264) so playback doesn't transcode live |
-| `generate-hls.py` | Pre-encode to HLS segments (served by `/api/hls`) |
+| `generate-hls.py` | Pre-encode to HLS segments next to the source (`<file>.mkv.hls/`, the legacy location; still served by `/api/hls`). Needs a writable media folder, so not usable against production's read-only mount. |
 | `fix-mobile-streaming.py` | Mobile compatibility fixes |
+
+## Generated files live in the cache, not here
+
+The app never writes into the media folder (production mounts it read-only). HLS output and generated thumbnails go to a separate cache volume that mirrors this layout:
+
+```
+<cache>/hls/Show Name/Season 1/01 - Episode Name.mkv/playlist.m3u8, segmentNNN.ts
+<cache>/thumbnails/Show Name/thumbnail.jpg
+<cache>/thumbnails/Show Name/Season 1/01 - Episode Name.jpg
+```
+
+A thumbnail in the cache is served in place of one at the same path in the media folder. Deleting anything under the cache is safe; it is regenerated on demand.
 
 Pre-encoding HEVC sources to H.264 is worth it: live transcoding on the server is the slowest path and affects everyone streaming at the same time.
