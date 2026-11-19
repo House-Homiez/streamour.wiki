@@ -5,8 +5,8 @@ One Next.js app in one container, plus a Postgres container beside it (Prisma, `
 ## Request flow
 
 ```
-browser ──► middleware.ts ─── no auth cookie ──► /login
-               │ cookie ok
+browser ──► middleware.ts ─── no session cookie ──► /login
+               │ cookie present (verified later, by the API routes)
                ▼
         page (home / show / watch / updates)
                │
@@ -18,7 +18,9 @@ browser ──► middleware.ts ─── no auth cookie ──► /login
 
 ## Pieces
 
-- **Auth** (`app/api/auth/login`, `middleware.ts`): single shared password from `AUTH_PASSWORD`; success sets a 7-day cookie that the middleware checks on every non-login route.
+- **Auth** (`lib/auth.ts`, `app/api/auth/login`, `middleware.ts`): per-user sessions. Signing in creates a row in `sessions` and sets an HttpOnly cookie holding an opaque random token; the database stores only the token's SHA-256 hash. Sessions last 30 days from last use (extended at most once an hour) and signing out deletes the row. `middleware.ts` is only a cheap first gate (cookie present or redirect to `/login`); the real check is `requireSession()`, which every data-returning API route calls and which answers 401 for unknown, revoked or expired tokens. The pages redirect to `/login` on a 401.
+  - For this release the only way to sign in is the shared `AUTH_PASSWORD`, which signs you in as the owner account (created from `OWNER_EMAIL` at the first sign-in). That path is behind `LEGACY_PASSWORD_LOGIN` and goes away once invites exist; see [[Plan: Accounts and Invites]].
+  - `/api/media` is not behind the cookie gate (it never was). Tracked on the board.
 - **Scanner** (`app/api/shows`): walks `MEDIA_DIR` on each call. Cheap because it's just `readdir`; no caching layer.
 - **Media route** (`app/api/media/[...path]`): the interesting one.
   - Non-MKV files: plain static serving with HTTP range support (needed for seeking).

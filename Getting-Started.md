@@ -28,6 +28,7 @@ Create `.env.local`:
 
 ```
 AUTH_PASSWORD=anything-you-like
+OWNER_EMAIL=you@example.com
 MEDIA_DIR=/absolute/path/to/your/media
 DATABASE_URL=postgresql://streamour:<POSTGRES_PASSWORD>@localhost:5436/streamour
 ```
@@ -39,6 +40,8 @@ DATABASE_URL=postgresql://streamour:<POSTGRES_PASSWORD>@localhost:5436/streamour
 npm run dev      # http://localhost:3000, log in with AUTH_PASSWORD
 ```
 
+Signing in with `AUTH_PASSWORD` signs you in as the owner account, which is created from `OWNER_EMAIL` the first time. Sessions are rows in the `sessions` table; `npm run db:studio` shows them.
+
 (Prisma's CLI reads `DATABASE_URL` from the shell or `.env`, not from `.env.local`, hence the prefix.)
 
 You'll want at least one show in your media folder. Layout is in [[Media Library]]. A single `.mkv` or `.mp4` in `Some Show/Season 1/` is enough.
@@ -48,7 +51,7 @@ You'll want at least one show in your media folder. Layout is in [[Media Library
 Same thing production runs:
 
 ```bash
-cp .env.example .env     # set AUTH_PASSWORD, MEDIA_PATH (host path to media) and POSTGRES_PASSWORD
+cp .env.example .env     # set AUTH_PASSWORD, OWNER_EMAIL, MEDIA_PATH (host path to media) and POSTGRES_PASSWORD
 docker compose up -d --build
 docker compose logs -f
 ```
@@ -83,13 +86,14 @@ Deploying the branch to staging applies it to staging's own throwaway database; 
 
 ```
 app/
-  api/auth/login/      POST login, DELETE logout (7-day cookie)
+  api/auth/login/      POST login (creates a session), DELETE logout (revokes it)
   api/shows/           GET: scans the media folder → shows/seasons/episodes
   api/health/          GET: public liveness + database check, used by deploy smoke tests
   api/media/[...path]/ GET/HEAD: serves files; remuxes MKV→MP4 on the fly; extracts subs
   api/hls/[...path]/   HLS playlist/segments, generated into the cache on first play
   login/  show/[id]/  watch/  updates/   pages
 lib/changelog.ts       versioned changelog that drives /updates
+lib/auth.ts            sessions: requireSession() guards API routes; owner bootstrap
 lib/db.ts              Prisma client singleton
 lib/media-path.ts      resolveMediaPath(): URL segments → a path inside the media folder, or null
 lib/cache.ts           where generated HLS and thumbnails live (CACHE_DIR, default ./.cache)
@@ -97,7 +101,7 @@ lib/mail.ts            sendMail() over a provider: log (default) or Resend
 lib/mail-templates.ts  invite, verify email, one-time code, new sign-in
 prisma/                schema.prisma and migrations (applied on container start)
 docker-entrypoint.sh   runs `prisma migrate deploy`, then starts the app
-middleware.ts          auth cookie check
+middleware.ts          first gate: no session cookie → /login (real check is lib/auth.ts)
 tools/                 media prep scripts (thumbnails, subtitles, conversions, HLS)
 .github/workflows/     manual deploy workflows (production, staging)
 docker-compose*.yml    production, plus staging override

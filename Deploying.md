@@ -42,6 +42,14 @@ Migrations live in `prisma/migrations/`. The container's entrypoint runs `prisma
 
 To look at a database on the server: `docker exec -it streamour-postgres psql -U streamour streamour`.
 
+## Sign-in settings
+
+The server's `.env` needs `OWNER_EMAIL`: the first sign-in creates the owner account from it, and the production workflow refuses to deploy without it. After a deploy that introduces sessions, everyone is asked to sign in once more (the old cookie is no longer accepted).
+
+- `AUTH_PASSWORD` still signs in, as the owner, while `LEGACY_PASSWORD_LOGIN` is not `false`.
+- Staging sets `COOKIE_INSECURE=true` itself because it is served over plain HTTP; never set that in production.
+- To sign everyone out: `docker exec streamour-postgres psql -U streamour streamour -c 'delete from sessions'`.
+
 ## Cache volume
 
 Generated HLS and thumbnails are written to `/cache` in the container, never into the read-only media mount. HLS output is roughly as large as the source video, so where `/cache` lives matters:
