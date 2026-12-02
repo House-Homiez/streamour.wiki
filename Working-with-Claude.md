@@ -13,7 +13,7 @@ Each developer's Claude Code sessions prompt for shell commands unless they're a
 - `.claude/settings.json` (committed, shared): the routine commands everyone runs here: `gh issue/pr/workflow/run/project` read and create commands, `npm run build|lint|dev`, `npm install`, `npx tsc`, `docker compose config`, `ffprobe`. Nothing destructive, no `sudo`, no `git push`, no server access. Propose additions in a PR like any other change.
 - `.claude/settings.local.json` (ignored by git): your personal extras.
 
-Deploys stay deliberately visible: Claude can run `gh workflow run` when allowed, but it should say so and you should watch it happen.
+**Claude always ships to production** (Avinh's standing instruction, Dec 2026): after a PR is verified and merged it runs `gh workflow run "Deploy production" --ref main` without asking, waits for the run, checks the live site and says what it deployed. Staging comes first for anything touching playback, auth or migrations.
 
 ## Good prompts for this repo
 
@@ -24,7 +24,7 @@ Deploys stay deliberately visible: Claude can run `gh workflow run` when allowed
 ## Things Claude should not do without asking
 
 - Delete media or anything on the server.
-- Run **Deploy production** on a branch other than `main`.
+- Run **Deploy production** on a branch other than `main` (from `main` it needs no asking).
 - Change `.env` values on the server.
 - Rewrite history on `main`.
 

@@ -50,7 +50,7 @@ Deploy your branch to **staging** if the change is visual or touches playback, a
 
 ## 6. Merge and release
 
-Merging to `main` does **not** deploy. When `main` is ready, run **Deploy production** (see [[Deploying]]). Check the `/updates` page shows the new version afterwards.
+Merging to `main` does **not** deploy by itself, so the step is explicit: once the PR is merged, run **Deploy production** (see [[Deploying]]). Claude sessions do this every time without asking ([[Working with Claude]]). Check the `/updates` page shows the new version afterwards.
 
 ## Conventions
 
