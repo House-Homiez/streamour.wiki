@@ -17,25 +17,41 @@ The database holds accounts, sessions and everyone's watch progress. The media l
 
 ## Torrent downloads (Mullvad)
 
-Downloads run on the server, not on a laptop. Compose project `streamour-downloads` in `~/streamour-downloads` (source in the repo: `downloads/docker-compose.yml`):
+Downloads run on the server, not on a laptop. Compose project `streamour-downloads` in `~/streamour-downloads` (source in the repo: `downloads/docker-compose.yml`; it is not part of the app deploy):
 
-- **`streamour-downloads-vpn`** (Gluetun): a WireGuard tunnel to Mullvad. Exit country is `MULLVAD_COUNTRY` (USA when unset).
-- **`streamour-downloads-qbittorrent`**: shares the VPN container's network, so the tunnel is its only way out. If the VPN stops, it is offline. Nothing else on the server uses the VPN.
+| Container | What it is | Web UI (LAN only) |
+|---|---|---|
+| `streamour-downloads-vpn` | Gluetun: a WireGuard tunnel to Mullvad. Exit country is `MULLVAD_COUNTRY` (USA when unset). | |
+| `streamour-downloads-qbittorrent` | The torrent client. | `http://192.168.68.64:3006` (user `admin`) |
+| `streamour-downloads-prowlarr` | Torrent search. **Indexers are added here**, by Avinh. | `http://192.168.68.64:3007` |
 
-Use it at `http://192.168.68.64:3006` (LAN only; user `admin`). On a fresh install qBittorrent prints a temporary password: `docker logs streamour-downloads-qbittorrent | grep "temporary password"`; set your own under Tools → Options → WebUI.
+qBittorrent and Prowlarr share the VPN container's network, so the tunnel is their only way out; if the VPN stops they are offline. Nothing else on the server uses the VPN.
 
-- Finished downloads are saved into `/mnt/storage/media`; unfinished ones stay in `/mnt/storage/torrents/incomplete`.
-- A download shows up on the site only when it sits in `Show Name/Season N/`. Set the save path when adding the torrent (see [[Media Library]]).
+**From Streamour.** The Downloads page (permission "can download new shows") searches through Prowlarr and starts torrents in qBittorrent. The app reaches both as `downloads` on a private Docker network, `streamour-downloads-link` (172.31.250.0/28): `docker-compose.downloads.yml`, switched on by `COMPOSE_FILE` in `~/streamour/.env`. qBittorrent skips its login only for 172.31.250.8/29 on that network; production is fixed at `.10`, staging at `.11`. From the LAN it still asks for a password. `PROWLARR_API_KEY` in `~/streamour/.env` is Prowlarr's own key (Settings → General).
+
+**Staging uses the same torrent client and the real media folder.** A download or upload started on staging is real. Use a show name like `Zz Test` and remove it afterwards.
+
+- First sign-in to qBittorrent: it prints a temporary password, `docker logs streamour-downloads-qbittorrent 2>&1 | grep "temporary password"`; set your own under Tools → Options → WebUI.
+- Finished downloads are saved into `/mnt/storage/media/<Show>/Season <N>/`; unfinished ones stay in `/mnt/storage/torrents/incomplete`. Folders are group-writable (`UMASK=002`) so the Upload page can add to them.
+- Streamour downloads only video and subtitle files and moves nested files up into the season folder, because the library only reads files directly in it.
 - Mullvad has no port forwarding, so downloading works but seeding is limited.
+- The Internet Archive indexer in Prowlarr is there for testing with public-domain files. Its search is slow and sometimes times out.
 
 | Task | Command (in `~/streamour-downloads`) |
 |---|---|
 | Start / apply changes | `docker compose --env-file ~/streamour/.env up -d` |
 | Stop | `docker compose --env-file ~/streamour/.env down` |
 | Check the exit IP | `docker exec streamour-downloads-qbittorrent curl -s https://am.i.mullvad.net/json` (`mullvad_exit_ip` must be true) |
-| Torrent client has no network after the VPN container was recreated | `docker restart streamour-downloads-qbittorrent` |
+| Torrent client or search has no network after the VPN container was recreated | `docker restart streamour-downloads-qbittorrent streamour-downloads-prowlarr` |
+| New install: create the private network | `docker network create --subnet 172.31.250.0/28 streamour-downloads-link` |
 
 Values in `~/streamour/.env`: `MULLVAD_KEY` is the **PrivateKey** from a downloaded Mullvad WireGuard `.conf` (the key shown on Mullvad's website is the public one and does not work); `MULLVAD_ADDRESS` is the IPv4 part of `Address` in the same file. A tunnel that sends but never receives means the key is wrong.
+
+## Uploads
+
+The Upload page (permission "can upload shows") writes into the media folder through a second, writable mount of it (`/media-rw`, `docker-compose.uploads.yml`, also switched on by `COMPOSE_FILE`). The app's normal `/media` mount stays read-only. A file is assembled in `/mnt/storage/media/.uploads/` and moved into its season only when complete; abandoned parts are deleted after a day.
+
+nginx for streamour.net still has the default 1 MB request limit, so the browser falls back to 1 MB pieces. Adding `client_max_body_size 16m;` to the `streamour.net` server block makes uploads faster (4 MB pieces).
 
 ## Access
 
