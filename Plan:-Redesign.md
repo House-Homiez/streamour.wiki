@@ -2,6 +2,19 @@
 
 A new look for the whole site, built as a small design system first so the many new pages on the [[Roadmap]] (settings, invites, friends, admin) are designed once. The current UI is functional but was built page by page without shared components.
 
+> **As built (Dec 2026, PR #76, v2.0.0).** The redesign shipped in one release together with new features ([[Decisions]] #28-#31), not in the page-by-page order below.
+>
+> - **Frame:** `AppShell`: Home, Browse, My list, Parties, Friends along the top on wide screens and as a tab bar on phones.
+> - **Home:** the episode in progress as the hero (Resume, Watch together), then other things in progress, recently watched, your watch parties, My list, Popular with friends, Popular, Top rated, a row per category, All shows.
+> - **Friends on shows:** green ring and dot = watching now, gold ring and star = recommends, grey and dimmed = watched.
+> - **Show:** Play/Resume, Watch together, My list, Recommend; season tabs; episode rows with progress, ratings and a party button.
+> - **Browse** (search, categories, sort) and **My list** pages.
+> - **Player:** party button on the video; audio, subtitles and timing in one row. Still the browser's own controls.
+> - **Tokens:** `app/globals.css` replaces Tailwind's gray and red scales and adds `canvas`, `live`, `rec`. System fonts. Dark only.
+> - **Speed:** server-rendered pages, `/api/img` resized images, no prefetching on cards. About 150-190 KB per page on a cold cache.
+>
+> **Still open from this plan:** the `/design` showcase, auto-hiding player controls and scrub previews, a light theme, the accessibility pass (#45).
+
 ## Goals
 
 - A coherent visual identity: typography, colour (dark-first, light supported), spacing, motion.

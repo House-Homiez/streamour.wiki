@@ -2,7 +2,7 @@
 
 This is the plan for taking Streamour from a single-password household app to a small multi-user service. Each area has its own page with goals, design, open questions and an issue breakdown; the issues are on the [board](https://github.com/users/SlimeyTurtles/projects/11), grouped by milestone.
 
-**Status, December 2026:** Foundation is done. Accounts & Invites is live except forgot-password (#16) and removing the household password (#17). From Friends & Switching, friends, ratings, comments and profiles are live; account switching is not started. Watch Parties is live.
+**Status, December 2026:** Foundation is done. Accounts & Invites is live except forgot-password (#16) and removing the household password (#17). From Friends & Switching, friends, ratings, comments and profiles are live; account switching is not started. Watch Parties is live. The redesign shipped as v2.0.0 with friends' activity, My list, recommendations and categories; what is left of it is listed on its plan page.
 
 | Area | Page | Summary |
 |---|---|---|
