@@ -15,6 +15,7 @@
 - [[Plan: Accounts and Invites]]
 - [[Plan: Sign-in Methods]]
 - [[Plan: Friends and Switching]]
+- [[Plan: Watch Parties]]
 - [[Plan: Owner Media Tools]]
 - [[Plan: Redesign]]
 - [[Decisions]]

@@ -4,6 +4,8 @@ Two related features. **Friends**: add other members as friends and see what the
 
 Live presence ("Alice is watching S2E4 right now") is **deferred**. It was the original idea but it's a privacy-sensitive always-on signal and the household doesn't need it yet. Reactions and comments give friends something to look at that each person chose to share. See [[Decisions]] #14.
 
+> **As built (Dec 2026, PR #69):** friends, ratings and comments shipped differently from the design below. Ratings are **1-10 on shows, seasons and episodes** instead of like/dislike, and ratings and comments are visible to **every member**, with friends' ratings shown by name ([[Decisions]] #22). There is no spoiler guard yet. Access levels, account switching, device accounts and privacy settings below are still only a plan. Watching together is its own feature: [[Plan: Watch Parties]].
+
 Depends on [[Plan: Foundation]] and [[Plan: Accounts and Invites]]. The 2FA tier depends on [[Plan: Sign-in Methods]] for codes.
 
 ## The three scenarios this is designed for
@@ -92,12 +94,12 @@ Deferred until implementation: how friends find each other (full member list is 
 
 ## Proposed issues
 
-1. Friend requests: send, accept, ignore, remove, block; friends list in Settings. *(Feature, M)*
-2. Per-friend access level UI and `friend_grants` with auto-revert setting. *(Feature, S)*
-3. Show reactions: like/dislike per show, friend avatars on the show page. *(Feature, S)*
-4. Comments on shows and episodes with spoiler guard, edit, soft delete, owner moderation. *(Feature, M)*
-5. Friend profile page: liked shows and recent comments. *(Feature, S)*
-6. Account switching: `acting_as` session scope, account picker in the avatar menu, switch/switch-back, banner, auto-revert, blocked account actions, audit log, daily notification email. *(Feature, L)*
+1. #23 Friend requests: send, accept, decline, cancel, remove; `/friends` page. **Done** (PR #69; no blocking).
+2. #24 Per-friend access level UI and `friend_grants` with auto-revert setting. *(Feature, S)*
+3. #25 Ratings out of 10 on shows, seasons and episodes, friends' ratings by name. **Done** (PR #69).
+4. #26 Comments on shows, seasons and episodes with edit, soft delete, owner moderation. **Done** (PR #69; no spoiler guard).
+5. #27 Profile page (`/u/<username>`): ratings and recent comments. **Done** (PR #69).
+6. #28 Account switching: `acting_as` session scope, account picker in the avatar menu, switch/switch-back, banner, auto-revert, blocked account actions, audit log, daily notification email. *(Feature, L)*
 7. Device accounts: *device* flag on a Member, restricted actions, long-lived session, picker as landing screen. *(Feature, S)*
 8. Switch-with-2FA using TOTP or an emailed code to the account owner. *(Feature, S, after Sign-in Methods issues 1 and 4)*
 9. Privacy settings: hide my reactions and comments, switch log with remote revoke. *(Feature, S)*

@@ -1,13 +1,16 @@
 # Roadmap
 
-This is the plan for taking Streamour from a single-password household app to a small multi-user service. Each area has its own page with goals, design, open questions and a proposed issue breakdown. **Nothing here is on the board yet.** The pages are for review first; once the structure is agreed we turn the "Proposed issues" sections into real issues.
+This is the plan for taking Streamour from a single-password household app to a small multi-user service. Each area has its own page with goals, design, open questions and an issue breakdown; the issues are on the [board](https://github.com/users/SlimeyTurtles/projects/11), grouped by milestone.
+
+**Status, December 2026:** Foundation is done. Accounts & Invites is live except forgot-password (#16) and removing the household password (#17). From Friends & Switching, friends, ratings, comments and profiles are live; account switching is not started. Watch Parties is live.
 
 | Area | Page | Summary |
 |---|---|---|
 | 0 | [[Plan: Foundation]] | Database, real sessions, email sending, server-side watch progress, a writable cache volume. Everything else depends on this. |
 | 1 | [[Plan: Accounts and Invites]] | Multiple users with roles. Nobody can self-register; an owner issues an invite (link or email) that expires. Email must be verified. |
 | 2 | [[Plan: Sign-in Methods]] | In order: email, then Google OAuth 2.0, then phone (deferred, paid). Authenticator-app codes as the free second factor. |
-| 3 | [[Plan: Friends and Switching]] | Add friends; see what they liked and commented. Netflix-style account switching on shared devices: View / Switch / Switch with 2FA, plus device accounts. |
+| 3 | [[Plan: Friends and Switching]] | Add friends; rate out of 10 and comment on shows, seasons and episodes. Netflix-style account switching on shared devices: View / Switch / Switch with 2FA, plus device accounts. |
+| 3b | [[Plan: Watch Parties]] | Watch an episode together in sync, with chat, guests by room code, room admins, and per-person or host-fixed audio and subtitles. **Built.** |
 | 4 | [[Plan: Owner Media Tools]] | Generate thumbnails and process MKV → HLS from the website, with a job queue and progress. |
 | 5 | [[Plan: Redesign]] | New visual design and component system, applied to existing pages and used by every new page. |
 

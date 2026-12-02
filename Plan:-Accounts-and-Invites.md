@@ -64,16 +64,17 @@ For one release the old `AUTH_PASSWORD` keeps working and signs you in as the fi
 ## Open questions
 
 - ~~Members inviting?~~ No. Owners only. Decided.
-- Default invite expiry: 7 days?
-- Avatar: upload (needs storage) or a generated/initials avatar? (Suggested: generated to start.)
-- Do we want usernames/handles for the friends feature, or is display name + email enough?
+- ~~Default invite expiry: 7 days?~~ 7 days, with 1 and 30 as options. Decided.
+- ~~Avatar: upload or generated?~~ Both: upload (stored in Postgres, [[Decisions]] #21), initials when there is none.
+- ~~Usernames?~~ Yes. [[Decisions]] #18.
+- Email verification by code is **not built**: see [[Decisions]] #20. The "unverified accounts can't watch" rule above is therefore not enforced yet.
 
-## Proposed issues
+## Issues
 
-1. Users and roles; owner bootstrap from `OWNER_EMAIL`; legacy password → owner for one release. *(Feature, M)*
-2. Invite model + owner UI: create link / send email, list, revoke. *(Feature, M)*
-3. Accept-invite flow: form, account creation, email verification with codes, resend. *(Feature, M)*
-4. Settings page shell with Profile, Account, Sessions. *(Feature, M)*
-5. Admin → Members: list, change role, disable/enable. *(Feature, S)*
-6. Forgot-password flow. *(Feature, S)*
-7. Remove the shared password (release after 1–3 ship). *(Chore, XS)*
+1. #11 Users and roles; owner bootstrap from `OWNER_EMAIL`; legacy password → owner for one release. **Done.**
+2. #12 Invite model + owner UI (`/admin`): create link / send email, list, revoke. **Done** (PR #64).
+3. #13 Accept-invite flow (`/invite/<token>`): username, email, password. **Done** (PR #64), without verification codes.
+4. #14 Settings page (`/settings`): profile, picture, password, signed-in devices. **Done** (PR #64).
+5. #15 Admin → Members: list, change role, disable/enable. **Done** (PR #64).
+6. #16 Forgot-password flow. *(Feature, S)*
+7. #17 Remove the shared password, once the owner has set a username and password of their own. *(Chore, XS)*
