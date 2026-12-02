@@ -15,6 +15,28 @@ Cron on the server runs `tools/backup-db.sh` from the deploy directory every nig
 
 The database holds accounts, sessions and everyone's watch progress. The media library and the `/cache` volume are not backed up by this: the cache is regenerable, and the library is on the RAID.
 
+## Torrent downloads (Mullvad)
+
+Downloads run on the server, not on a laptop. Compose project `streamour-downloads` in `~/streamour-downloads` (source in the repo: `downloads/docker-compose.yml`):
+
+- **`streamour-downloads-vpn`** (Gluetun): a WireGuard tunnel to Mullvad. Exit country is `MULLVAD_COUNTRY` (USA when unset).
+- **`streamour-downloads-qbittorrent`**: shares the VPN container's network, so the tunnel is its only way out. If the VPN stops, it is offline. Nothing else on the server uses the VPN.
+
+Use it at `http://192.168.68.64:3006` (LAN only; user `admin`). On a fresh install qBittorrent prints a temporary password: `docker logs streamour-downloads-qbittorrent | grep "temporary password"`; set your own under Tools → Options → WebUI.
+
+- Finished downloads are saved into `/mnt/storage/media`; unfinished ones stay in `/mnt/storage/torrents/incomplete`.
+- A download shows up on the site only when it sits in `Show Name/Season N/`. Set the save path when adding the torrent (see [[Media Library]]).
+- Mullvad has no port forwarding, so downloading works but seeding is limited.
+
+| Task | Command (in `~/streamour-downloads`) |
+|---|---|
+| Start / apply changes | `docker compose --env-file ~/streamour/.env up -d` |
+| Stop | `docker compose --env-file ~/streamour/.env down` |
+| Check the exit IP | `docker exec streamour-downloads-qbittorrent curl -s https://am.i.mullvad.net/json` (`mullvad_exit_ip` must be true) |
+| Torrent client has no network after the VPN container was recreated | `docker restart streamour-downloads-qbittorrent` |
+
+Values in `~/streamour/.env`: `MULLVAD_KEY` is the **PrivateKey** from a downloaded Mullvad WireGuard `.conf` (the key shown on Mullvad's website is the public one and does not work); `MULLVAD_ADDRESS` is the IPv4 part of `Address` in the same file. A tunnel that sends but never receives means the key is wrong.
+
 ## Access
 
 Avinh can SSH in with a key. The second developer currently has no server access and shouldn't need it: deploys go through the GitHub Actions workflows. If you need something on the box (logs, a restart, disk cleanup), open a Chore on the board and tag Avinh.
